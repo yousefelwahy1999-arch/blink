@@ -988,6 +988,17 @@
   #pill.ctrl:has(#pg11.act) .wtint { opacity: 1; }
   #pill > .ctrl, #pill > .pages, #pill > .phead { position: relative; z-index: 1; }
 </style>
+<style>
+  html.app, html.app body { background: transparent !important; }
+  html.app #bg, html.app #dim { display: none !important; }
+  html.app #pill, html.app #setwin { background-color: rgba(14,16,30,.9) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html.greeting #stage { opacity: 0; }
+  #hello { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 270px; height: 92px; background: #000; border-radius: 0 0 30px 30px; z-index: 999; transition: opacity .45s; }
+  #hello.gone { opacity: 0; }
+  #hello svg { width: 100%; height: 100%; }
+  #hello path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: write 2.4s .3s ease-in-out forwards; }
+  @keyframes write { to { stroke-dashoffset: 0; } }
+</style>
 </head>
 <body>
 
@@ -1609,10 +1620,10 @@
   on('ni-worship', () => goTo(11));
   on('ni-gear', () => (settingsOpen ? closeSettings() : openSettings()));
   on('dots', () => stepPage(1, true));
-  on('btn-play', () => togglePlay());
+  on('btn-play', () => (window.islandBridge ? window.islandBridge.media('play') : togglePlay()));
   on('btn-lyr', () => toggleLyrics());
-  on('btn-next', () => {});
-  on('btn-prev', () => {});
+  on('btn-next', () => window.islandBridge && window.islandBridge.media('next'));
+  on('btn-prev', () => window.islandBridge && window.islandBridge.media('prev'));
 
   // أيقونات التنقل بتظهر لما الماوس ينزل لتحت الجزيرة، وترجع نقط لما يطلع
   pill.addEventListener('pointermove', (e) => {
@@ -2712,6 +2723,7 @@
     // قيم حقيقية من جهاز المستخدم (نسخة الكمبيوتر فقط)
     if (window.islandBridge) {
       const pullStats = async () => {
+        if (!ST.bar.stat || ST.bar.stat === 'none') return;
         try {
           const s = await window.islandBridge.stats();
           for (const k of ['cpu', 'ram', 'gpu', 'ssd']) ST.stats[k] = s[k];
@@ -2723,7 +2735,7 @@
       // الماوس يعدي من الأجزاء الشفافة للتطبيقات اللي تحتها، ويتوقف لما يدخل الجزيرة
       let over = null;
       document.addEventListener('mousemove', (e) => {
-        const inside = !!(e.target && e.target.closest && e.target.closest('#pill'));
+        const inside = !!(e.target && e.target.closest && e.target.closest('#pill, #setwin'));
         if (inside !== over) { over = inside; window.islandBridge.setPassthrough(!inside); }
       });
     }
@@ -2806,6 +2818,26 @@
   moveIndicator();
   renderSettings();
   initPages();
+
+  /* ---------- نسخة البرنامج فقط ---------- */
+  if (window.islandBridge) {
+    document.documentElement.classList.add('app');
+    song = null; updateMusicPage();
+    let last = '';
+    window.islandBridge.onMedia((m) => {
+      const key = m && m.title ? m.title + '|' + m.artist : '';
+      if (key !== last) { last = key; window.setNowPlaying(key ? { title: m.title, artist: m.artist } : null); }
+      if (song && playing !== !!m.playing) { playing = !!m.playing; if (playing) startProgress(); updateMusicPage(); }
+      renderBar();
+    });
+    const h = document.createElement('div');
+    h.id = 'hello';
+    h.innerHTML = '<svg viewBox="0 0 250 100"><path pathLength="1" d="M20 72C40 62 54 40 55 22C56 9 45 10 43 24C40 45 37 65 36 82C40 64 49 52 58 53C68 55 59 80 70 81C82 82 98 70 101 60C104 50 92 49 88 59C83 74 91 86 107 80C123 72 141 42 141 23C141 9 129 13 126 35C122 62 120 82 133 82C145 81 167 45 168 23C169 9 157 12 154 34C150 62 148 82 161 82C171 82 176 70 183 62C192 52 208 55 206 69C204 84 183 88 181 73C180 62 188 55 197 58C206 64 217 66 230 58"/></svg>';
+    document.body.appendChild(h);
+    document.documentElement.classList.add('greeting');
+    setTimeout(() => h.classList.add('gone'), 3400);
+    setTimeout(() => { h.remove(); document.documentElement.classList.remove('greeting'); }, 3900);
+  }
 </script>
 </body>
 </html>
