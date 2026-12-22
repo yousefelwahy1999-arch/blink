@@ -991,7 +991,9 @@
 <style>
   html.app, html.app body { background: transparent !important; }
   html.app #bg, html.app #dim { display: none !important; }
-  html.app #pill, html.app #setwin { background-color: rgba(14,16,30,.9) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html.app #pill { background: rgba(16,18,30,.30) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 6px 16px rgba(0,0,0,.22) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html.app #setwin { background: rgba(16,18,30,.46) !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html.app #setwin .rz { display: none !important; }
   html.greeting #stage { opacity: 0; }
   html.app .sunbox .spin { animation: none !important; }
   html.app .ping.show { animation: none !important; }
@@ -1001,6 +1003,7 @@
   #hello svg { width: 100%; height: 100%; }
   #hello path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: write 2.4s .3s ease-in-out forwards; }
   @keyframes write { to { stroke-dashoffset: 0; } }
+  #ib-r .wave.still i { animation-play-state: paused !important; }
 </style>
 </head>
 <body>
@@ -1188,7 +1191,7 @@
   let current = 'idle', hovering = false, settingsOpen = false, collapsedLock = false, maxed = false;
   let timeoutId = null, timerInt = null, lyricInt = null, progInt = null, pageTimer = null, busyTimer = null;
   let curTab = 'gen', page = 1, lyricsOn = false, lastWheel = 0, AC = null;
-  let song = null, playing = false, progSec = 0;
+  let song = null, playing = false, progSec = 0, durSec = 200;
   let winPrev = null;
   const win = { l: 0, t: 0, w: 480, h: 420 };
 
@@ -1411,7 +1414,7 @@
         pb.className = 'tplay';
         pb.title = T('play');
         pb.innerHTML = ICONS.play;
-        pb.addEventListener('click', (e) => { e.stopPropagation(); flashErr(b); showInfo(ICONS.close, T('music'), T('wifiErrSub'), 2800, true); });
+        pb.addEventListener('click', (e) => { e.stopPropagation(); if (window.islandBridge) { window.islandBridge.media('play'); return; } flashErr(b); showInfo(ICONS.close, T('music'), T('wifiErrSub'), 2800, true); });
         b.appendChild(pb);
       }
       b.addEventListener('click', (e) => {
@@ -1454,12 +1457,14 @@
   }
   function flashErr(b) { b.classList.remove('err'); void b.offsetWidth; b.classList.add('err'); setTimeout(() => b.classList.remove('err'), 450); }
   function tryWifi(b) {
+    if (window.islandBridge) { window.islandBridge.open('wifi'); return; }
     flashErr(b);
     DEVICE.wifi = false;
     showInfo(ICONS.close, 'Wi-Fi', T('wifiErrSub'), 2800, true);
     updateHome();
   }
   function tryBluetooth(b) {
+    if (window.islandBridge) { window.islandBridge.open('bluetooth'); return; }
     if (!DEVICE.btAvailable) {
       flashErr(b);
       DEVICE.bt = false;
@@ -1483,7 +1488,7 @@
         sub = !DEVICE.btAvailable ? T('btNone') : (on ? T('btOn') : T('btOff'));
       } else if (d.wifi) {
         on = false;
-        sub = T('unavail');
+        sub = window.islandBridge ? (SET.lang === 'ar' ? 'فتح الإعدادات' : 'Open settings') : T('unavail');
       } else if (d.dev === 'air') {
         on = DEVICE.air; sub = on ? T('airOn') : T('airOff');
       } else {
@@ -1527,12 +1532,12 @@
   /* ---------- صفحة الموسيقى (مرجع Now Playing) ---------- */
   function fmt(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
   function drawProgress() {
-    document.getElementById('prog-fill').style.width = Math.min(100, (progSec / 200) * 100) + '%';
+    document.getElementById('prog-fill').style.width = Math.min(100, (progSec / durSec) * 100) + '%';
     document.getElementById('t-cur').textContent = fmt(progSec);
-    document.getElementById('t-rem').textContent = '-' + fmt(Math.max(0, 200 - progSec));
+    document.getElementById('t-rem').textContent = '-' + fmt(Math.max(0, durSec - progSec));
   }
   function updateMusicPage() {
-    const has = !!song && playing;
+    const has = !!song;
     document.getElementById('music-has').style.display = has ? 'flex' : 'none';
     document.getElementById('music-none').style.display = has ? 'none' : 'flex';
     if (song) {
@@ -1555,15 +1560,20 @@
   function togglePlay() { if (!song) return; playing = !playing; if (playing) startProgress(); updateMusicPage(); }
   function startProgress() {
     clearInterval(progInt);
-    progInt = setInterval(() => { if (!playing) return; progSec = (progSec + 1) % 201; drawProgress(); }, 1000);
+    progInt = setInterval(() => { if (!playing) return; progSec = progSec + 1 >= durSec ? (window.islandBridge ? durSec : 0) : progSec + 1; drawProgress(); }, 1000);
   }
   function toggleLyrics() { lyricsOn = !lyricsOn; updateMusicPage(); }
 
   // نقطة الربط مع تطبيق الكمبيوتر: بتتنده لما يكون فيه تشغيل حقيقي
   window.setNowPlaying = function (info) {
-    if (!info) { playing = false; song = null; clearInterval(progInt); updateMusicPage(); return; }
+    if (!info) { playing = false; clearInterval(progInt); updateMusicPage(); return; }
     song = { t: { ar: info.title, en: info.title }, a: { ar: info.artist || '', en: info.artist || '' }, c: info.c1 || '#ff9f0a', c2: info.c2 || '#ff375f', lyr: { ar: [], en: [] } };
-    playing = true; progSec = 0; startProgress(); updateMusicPage();
+    if (info.dur > 0) durSec = info.dur;
+    progSec = info.pos >= 0 ? info.pos : 0;
+    playing = info.playing !== false;
+    if (playing) startProgress(); else clearInterval(progInt);
+    drawProgress();
+    updateMusicPage();
   };
 
   /* ---------- تنقل الصفحات ---------- */
@@ -1800,6 +1810,7 @@
   }
   function openSettings() {
     settingsOpen = true;
+    if (window.islandBridge) { window.addEventListener('resize', () => { if (settingsOpen) { if (!maxed) defaultWin(); applyWin(); } }, { once: true }); window.islandBridge.full(true); }
     hovering = false;
     clearTimeout(timeoutId);
     resetPanel();
@@ -1810,6 +1821,7 @@
   }
   function closeSettings() {
     settingsOpen = false;
+    if (window.islandBridge) window.islandBridge.full(false);
     setwin.classList.remove('open');
     if (maxed) toggleMax();
     restIdle();
@@ -2153,13 +2165,14 @@
     document.getElementById('ib-l').textContent = B.date ? dateTxt : '';
     document.getElementById('ib-c').textContent = B.clock ? clock : '';
     const R = document.getElementById('ib-r');
-    const mode = (playing && song) ? 'music' : (B.stat && B.stat !== 'none' ? 'stat' : 'none');
+    const mode = (song && playing) ? 'music' : (B.stat && B.stat !== 'none') ? 'stat' : ((window.islandBridge && song) ? 'music' : 'none');
     if (mode !== rMode) {
       rMode = mode;
       R.innerHTML = mode === 'music'
         ? '<span class="wave"><i></i><i></i><i></i><i></i><i></i></span>'
         : mode === 'stat' ? '<span class="stat"></span>' : '';
     }
+    if (mode === 'music') { const wv = R.querySelector('.wave'); if (wv) wv.classList.toggle('still', !playing); }
     if (mode === 'stat') {
       { const v = ST.stats[B.stat]; R.querySelector('.stat').textContent = `${tr(B.stat)} ${v == null ? '—' : Math.round(v) + '%'}`; }
     }
@@ -2721,7 +2734,7 @@
 
     setInterval(checkAlarm, 15000);
     setInterval(() => {
-      document.getElementById('mring').style.setProperty('--p', (progSec / 200 * 100).toFixed(2));
+      document.getElementById('mring').style.setProperty('--p', (progSec / durSec * 100).toFixed(2));
       if (page === 6) updateTimerView();
       if (page === 9) updateRemView();
     }, 1000);
@@ -2831,9 +2844,20 @@
     song = null; updateMusicPage();
     let last = '';
     window.islandBridge.onMedia((m) => {
-      const key = m && m.title ? m.title + '|' + m.artist : '';
-      if (key !== last) { last = key; window.setNowPlaying(key ? { title: m.title, artist: m.artist } : null); }
-      if (song && playing !== !!m.playing) { playing = !!m.playing; if (playing) startProgress(); updateMusicPage(); }
+      if (!m || !m.title) {
+        // the player was closed: keep the last track on the island, paused
+        if (song && playing) { playing = false; clearInterval(progInt); updateMusicPage(); }
+        renderBar();
+        return;
+      }
+      const key = m.title + '|' + m.artist;
+      if (key !== last) { last = key; window.setNowPlaying({ title: m.title, artist: m.artist, pos: m.pos, dur: m.dur, playing: m.playing }); }
+      else {
+        if (m.dur > 0) durSec = m.dur;
+        if (m.pos >= 0) progSec = m.pos;
+        if (playing !== !!m.playing) { playing = !!m.playing; if (playing) startProgress(); else clearInterval(progInt); updateMusicPage(); }
+        drawProgress();
+      }
       renderBar();
     });
   }
