@@ -62,7 +62,7 @@ function createTray() {
   const iconPath = path.join(__dirname, 'icon.png');
   const icon = nativeImage.createFromPath(iconPath);
   tray = new Tray(icon);
-  tray.setToolTip('Blink');
+  tray.setToolTip('Blink 1.1');
   const menu = Menu.buildFromTemplate([
     { label: 'إظهار / إخفاء', click: toggleVisible },
     { type: 'separator' },
