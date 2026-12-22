@@ -1,0 +1,42 @@
+{
+  "name": "dynamic-island",
+  "version": "1.0.0",
+  "description": "Blink: a Dynamic Island for Windows",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "systeminformation": "^5.33.38"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.dynamicisland.app",
+    "productName": "Blink",
+    "files": [
+      "main.js",
+      "preload.js",
+      "stats.js",
+      "index.html",
+      "background.jpg",
+      "icon.ico",
+      "package.json",
+      "icon.png"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    }
+  }
+}
