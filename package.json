@@ -6,7 +6,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-   "dist": "electron-builder --win nsis --publish never",
+    "dist": "electron-builder --win nsis --publish never"
   },
   "dependencies": {
     "systeminformation": "^5.33.38"
