@@ -1004,6 +1004,13 @@
   #hello path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: write 2.4s .3s ease-in-out forwards; }
   @keyframes write { to { stroke-dashoffset: 0; } }
   #ib-r .wave.still i { animation-play-state: paused !important; }
+  .mctrl { direction: ltr; }
+  #btn-ring { display: none !important; }
+  #music-has .mctrl #btn-play, #music-has .mctrl #btn-play:hover { position: static; transform: none; width: 38px; height: 38px; background: #fff; }
+  #music-has .mctrl #btn-play:active { transform: scale(.9); }
+  #music-has .mctrl #btn-play svg { width: 20px; height: 20px; }
+  #music-has .mctrl #btn-play svg, #music-has .mctrl #btn-play svg * { fill: #111 !important; stroke: none !important; }
+  .vinyl::after { width: 84px !important; height: 84px !important; margin: -42px 0 0 -42px !important; }
 </style>
 </head>
 <body>
@@ -1087,7 +1094,7 @@
               <div class="mtop">
                 <div class="mdisc">
                   <button id="btn-heart" class="mside" data-act="heart"></button>
-                  <div class="vwrap"><div class="mring" id="mring"></div><div class="vinyl" id="vinyl"></div><button id="btn-play" class="main"></button></div>
+                  <div class="vwrap"><div class="mring" id="mring"></div><div class="vinyl" id="vinyl"></div></div>
                   <button id="btn-lyr" class="mside"></button>
                 </div>
                 <div class="minfo">
@@ -1097,6 +1104,7 @@
                   <div class="times"><span id="t-cur">00:00</span><span id="t-rem">-00:00</span></div>
                   <div class="mctrl">
                     <button id="btn-prev"></button>
+                    <button id="btn-play" class="main"></button>
                     <button id="btn-next"></button>
                     <button id="btn-ring" data-act="ring" class="on"></button>
                   </div>
@@ -1173,6 +1181,14 @@
   let pillRectCache = null;
   const getPillRect = () => pillRectCache || (pillRectCache = pill.getBoundingClientRect());
   const dropPillRect = () => { pillRectCache = null; };
+  // المساحة الحقيقية للجزيرة (ولو بتكبر دلوقتي: مساحتها وهي مفتوحة)
+  const appPillRect = () => {
+    const r = pill.getBoundingClientRect();
+    if (current !== 'ctrl') return r;
+    const k = (r.width / pill.offsetWidth) || 1;
+    const w = Math.max(r.width, 600 * k), h = Math.max(r.height, 240 * k), x = r.left + r.width / 2 - w / 2;
+    return { left: x, right: x + w, top: r.top, bottom: r.top + h };
+  };
   pill.addEventListener('transitionend', dropPillRect);
   pill.addEventListener('animationend', dropPillRect);
   window.addEventListener('resize', dropPillRect);
@@ -1422,7 +1438,8 @@
         if (d.music) { goPage(2, 'left'); return; }
         if (d.bt) { tryBluetooth(b); return; }
         if (d.wifi) { tryWifi(b); return; }
-        DEVICE[d.dev] = !DEVICE[d.dev];
+        if (d.dev === 'air' && window.islandBridge) { window.islandBridge.open('airplane'); return; }
+      DEVICE[d.dev] = !DEVICE[d.dev];
         updateHome();
       });
       tileEls[d.k] = { b, d };
@@ -1443,7 +1460,7 @@
     if (!document.getElementById('sysconf')) {
       const c = document.createElement('div');
       c.id = 'sysconf'; c.className = 'sysconf';
-      c.innerHTML = `<span id="sysq"></span><button class="yes" data-sysyes="1">${tr('yes')}</button><button data-sysyes="0">${tr('no')}</button>`;
+      c.innerHTML = `<span id="sysq"></span><button class="yes" data-sysyes="1">${window.islandBridge ? (SET.lang === 'ar' ? 'إيقاف' : 'Shut down') : tr('yes')}</button>${window.islandBridge ? `<button class="yes" data-sysyes="2">${SET.lang === 'ar' ? 'إعادة تشغيل' : 'Restart'}</button>` : ''}<button data-sysyes="0">${tr('no')}</button>`;
       home.appendChild(c);
     }
   }
@@ -1457,14 +1474,20 @@
   }
   function flashErr(b) { b.classList.remove('err'); void b.offsetWidth; b.classList.add('err'); setTimeout(() => b.classList.remove('err'), 450); }
   function tryWifi(b) {
-    if (window.islandBridge) { window.islandBridge.open('wifi'); return; }
+    if (window.islandBridge) {
+      if (DEVICE.wifiState === 'none') { showInfo(ICONS.close, 'Wi-Fi', SET.lang === 'ar' ? 'مفيش واي فاي في الجهاز' : 'No Wi-Fi on this PC', 2600, true); return; }
+      DEVICE.wifi = !DEVICE.wifi; window.islandBridge.radio('wifi', DEVICE.wifi); updateHome(); return;
+    }
     flashErr(b);
     DEVICE.wifi = false;
     showInfo(ICONS.close, 'Wi-Fi', T('wifiErrSub'), 2800, true);
     updateHome();
   }
   function tryBluetooth(b) {
-    if (window.islandBridge) { window.islandBridge.open('bluetooth'); return; }
+    if (window.islandBridge) {
+      if (!DEVICE.btAvailable) { flashErr(b); showInfo(ICONS.close, 'Bluetooth', SET.lang === 'ar' ? 'مفيش بلوتوث في الجهاز' : 'No Bluetooth on this PC', 2600, true); return; }
+      DEVICE.bt = !DEVICE.bt; window.islandBridge.radio('bt', DEVICE.bt); updateHome(); return;
+    }
     if (!DEVICE.btAvailable) {
       flashErr(b);
       DEVICE.bt = false;
@@ -1482,15 +1505,15 @@
         sub = on ? song.t[SET.lang] : T('noMusic');
         const cov = b.querySelector('.tli');
         cov.classList.toggle('cover', on);
-        if (on) root.style.setProperty('--cover', `linear-gradient(135deg, ${song.c}, ${song.c2})`);
+        if (on) root.style.setProperty('--cover', coverOf(song));
       } else if (d.bt) {
         on = DEVICE.bt;
         sub = !DEVICE.btAvailable ? T('btNone') : (on ? T('btOn') : T('btOff'));
       } else if (d.wifi) {
-        on = false;
-        sub = window.islandBridge ? (SET.lang === 'ar' ? 'فتح الإعدادات' : 'Open settings') : T('unavail');
+        on = !!(window.islandBridge && DEVICE.wifi);
+        sub = !window.islandBridge ? T('unavail') : DEVICE.wifiState === 'none' ? (SET.lang === 'ar' ? 'مش موجود' : 'None') : DEVICE.wifi ? (SET.lang === 'ar' ? 'شغال' : 'On') : (SET.lang === 'ar' ? 'مقفول' : 'Off');
       } else if (d.dev === 'air') {
-        on = DEVICE.air; sub = on ? T('airOn') : T('airOff');
+        on = window.islandBridge ? false : DEVICE.air; sub = window.islandBridge ? (SET.lang === 'ar' ? 'فتح الإعدادات' : 'Open settings') : (on ? T('airOn') : T('airOff'));
       } else {
         on = DEVICE.focus; sub = on ? T('focusOn') : T('focusOff');
       }
@@ -1522,7 +1545,7 @@
     };
     el.addEventListener('pointerdown', (e) => { e.stopPropagation(); drag = true; el.setPointerCapture(e.pointerId); el.classList.add('drag'); set(e.clientY); });
     el.addEventListener('pointermove', (e) => { if (drag) set(e.clientY); });
-    const end = () => { drag = false; el.classList.remove('drag'); };
+    const end = () => { if (drag && window.islandBridge) window.islandBridge.level(key, DEVICE[key]); drag = false; el.classList.remove('drag'); };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
   }
@@ -1530,7 +1553,8 @@
   bindVSlider('trk-v', 'volume');
 
   /* ---------- صفحة الموسيقى (مرجع Now Playing) ---------- */
-  function fmt(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+  function fmt(s) { const t = Math.max(0, Math.floor(s)); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; }
+  function coverOf(x) { return x.art ? `url("${x.art}") center / cover no-repeat` : `linear-gradient(135deg, ${x.c}, ${x.c2})`; }
   function drawProgress() {
     document.getElementById('prog-fill').style.width = Math.min(100, (progSec / durSec) * 100) + '%';
     document.getElementById('t-cur').textContent = fmt(progSec);
@@ -1544,7 +1568,7 @@
       document.getElementById('mp-title').textContent = song.t[SET.lang];
       document.getElementById('mp-artist').textContent = song.a[SET.lang];
       document.getElementById('m-title').textContent = song.t[SET.lang];
-      root.style.setProperty('--cover', `linear-gradient(135deg, ${song.c}, ${song.c2})`);
+      root.style.setProperty('--cover', coverOf(song));
     }
     document.getElementById('m-np').textContent = T('nowPlaying');
     document.getElementById('vinyl').classList.toggle('play', playing);
@@ -1919,7 +1943,7 @@
     if (touchOnly || settingsOpen) return;
     const x = e.clientX, y = e.clientY;
     const onTimer = sidet.classList.contains('show') && inRect(sidet.getBoundingClientRect(), x, y);
-    const onPill = inRect(getPillRect(), x, y);
+    const onPill = inRect(window.islandBridge ? appPillRect() : getPillRect(), x, y);
     if (collapsedLock && !onPill) { collapsedLock = false; return; }
     if (onTimer) { if (hovering) setHover(false); return; }
     if (!hovering && onPill) setHover(true);
@@ -2709,7 +2733,7 @@
       e.stopPropagation();
       if (sb && sb.dataset.sys === 'lock') { sysAct('lock'); return; }
       if (sb && sb.dataset.sys === 'power') { document.getElementById('sysq').textContent = tr('shutQ'); document.getElementById('sysconf').classList.add('on'); return; }
-      if (yes) { document.getElementById('sysconf').classList.remove('on'); if (yes.dataset.sysyes === '1') sysAct('shut'); }
+      if (yes) { document.getElementById('sysconf').classList.remove('on'); if (yes.dataset.sysyes === '1') sysAct('shut'); else if (yes.dataset.sysyes === '2') sysAct('restart'); }
     });
     pages.addEventListener('click', onPagesClick);
     pages.addEventListener('input', onPagesInput);
@@ -2751,12 +2775,37 @@
       };
       pullStats();
       setInterval(pullStats, 2000);
-      // الماوس يعدي من الأجزاء الشفافة للتطبيقات اللي تحتها، ويتوقف لما يدخل الجزيرة
-      let over = null;
-      document.addEventListener('mousemove', (e) => {
-        const inside = !!(e.target && e.target.closest && e.target.closest('#pill, #setwin'));
-        if (inside !== over) { over = inside; window.islandBridge.setPassthrough(!inside); }
+      // الويندوز بيقول الماوس فوق الجزيرة ولا لأ، عشان ما تعلقش مفتوحة
+      let lastAreas = '', lastScale = 0;
+      const sendAreas = () => {
+        const sc = parseFloat(root.style.getPropertyValue('--scale')) || 1;
+        if (sc !== lastScale) { lastScale = sc; window.islandBridge.setScale(sc); }
+        const list = [pill, settingsOpen ? setwin : null, sidet.classList.contains('show') ? sidet : null].filter(Boolean).map((el) => {
+          const r = el === pill ? appPillRect() : el.getBoundingClientRect();
+          return { x: r.left, y: r.top, w: r.right - r.left, h: r.bottom - r.top };
+        });
+        const k = JSON.stringify(list);
+        if (k !== lastAreas) { lastAreas = k; window.islandBridge.setAreas(list); }
+      };
+      new ResizeObserver(sendAreas).observe(pill);
+      setInterval(sendAreas, 150);
+      sendAreas();
+      let sysAt = 0;
+      const readSystem = () => { if (Date.now() - sysAt < 8000) return; sysAt = Date.now(); window.islandBridge.system(); };
+      window.islandBridge.onPointer((inside) => {
+        if (inside) { readSystem(); return; }
+        if (hovering && !settingsOpen) { collapsedLock = false; setHover(false); dropPillRect(); sendAreas(); }
       });
+      window.islandBridge.onSystem((st) => {
+        DEVICE.sys = true;
+        if (st.wifi) { DEVICE.wifiState = st.wifi; DEVICE.wifi = st.wifi === 'on'; }
+        if (st.bt) { DEVICE.btAvailable = st.bt !== 'none'; DEVICE.bt = st.bt === 'on'; }
+        if (st.volume >= 0) DEVICE.volume = st.volume;
+        if (st.bright >= 0) DEVICE.bright = st.bright;
+        updateHome(); updateSliders();
+      });
+      window.systemAction = (kind) => window.islandBridge.power(kind);
+      readSystem();
     }
     // كل 15 ثانية العيون، وكل دقيقتين Hello
     let tick = 0;
@@ -2858,6 +2907,7 @@
         if (playing !== !!m.playing) { playing = !!m.playing; if (playing) startProgress(); else clearInterval(progInt); updateMusicPage(); }
         drawProgress();
       }
+      if (m.art && song && song.art !== m.art) { song.art = m.art; updateMusicPage(); updateHome(); }
       renderBar();
     });
   }
