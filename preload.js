@@ -2,8 +2,12 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('islandBridge', {
   stats: () => ipcRenderer.invoke('island:stats'),
+  storeGet: () => ipcRenderer.sendSync('island:store-get'),
+  storeSet: (obj) => ipcRenderer.send('island:store-set', obj),
+  wallpaper: (withImage) => ipcRenderer.invoke('island:wallpaper', !!withImage),
   setAreas: (areas) => ipcRenderer.send('island:areas', areas),
   setScale: (scale) => ipcRenderer.send('island:scale', scale),
+  capture: (on) => ipcRenderer.send('island:capture', !!on),
   onPointer: (cb) => ipcRenderer.on('island:pointer', (_e, inside) => cb(inside)),
   full: (on) => ipcRenderer.send('island:full', on),
   open: (what) => ipcRenderer.send('island:open', what),
