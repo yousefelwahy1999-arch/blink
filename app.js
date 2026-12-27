@@ -266,7 +266,14 @@
         if (d.music) { goPage(2, 'left'); return; }
         if (d.bt) { tryBluetooth(b); return; }
         if (d.wifi) { tryWifi(b); return; }
-        if (d.dev === 'air' && window.islandBridge) { window.islandBridge.open('airplane'); return; }
+        if (d.dev === 'air' && window.islandBridge) {
+        DEVICE.air = !DEVICE.air;
+        if (DEVICE.air) DEVICE.before = { wifi: DEVICE.wifi, bt: DEVICE.bt };
+        const was = DEVICE.before || { wifi: true, bt: false };
+        DEVICE.wifi = DEVICE.air ? false : was.wifi; DEVICE.bt = DEVICE.air ? false : was.bt;
+        window.islandBridge.radio('wifi', DEVICE.wifi); if (DEVICE.btAvailable) window.islandBridge.radio('bt', DEVICE.bt);
+        updateHome(); return;
+      }
       DEVICE[d.dev] = !DEVICE[d.dev];
         updateHome();
       });
@@ -341,7 +348,7 @@
         on = !!(window.islandBridge && DEVICE.wifi);
         sub = !window.islandBridge ? T('unavail') : DEVICE.wifiState === 'none' ? (SET.lang === 'ar' ? 'مش موجود' : 'None') : DEVICE.wifi ? (SET.lang === 'ar' ? 'شغال' : 'On') : (SET.lang === 'ar' ? 'مقفول' : 'Off');
       } else if (d.dev === 'air') {
-        on = window.islandBridge ? false : DEVICE.air; sub = window.islandBridge ? (SET.lang === 'ar' ? 'فتح الإعدادات' : 'Open settings') : (on ? T('airOn') : T('airOff'));
+        on = DEVICE.air; sub = on ? T('airOn') : T('airOff');
       } else {
         on = DEVICE.focus; sub = on ? T('focusOn') : T('focusOff');
       }
@@ -578,6 +585,7 @@
     renderSettings();
   }
   function setLang(l) {
+    const oldConf = document.getElementById('sysconf'); if (oldConf) oldConf.remove();
     if (l === SET.lang) return;
     stage.classList.add('swap');
     setTimeout(() => { SET.lang = l; applyLangStatic(); renderSettings(); renderWorship(); stage.classList.remove('swap'); }, 260);
@@ -681,7 +689,7 @@
         row(X('showWor'), '', sw(ST.worship.visible, 'togWorVis()')));
     } else if (curTab === 'disp') {
       const sizes = [['0.8', '80%'], ['0.9', '90%'], ['1', '100%'], ['1.15', '115%'], ['1.3', '130%'], ['1.5', '150%']];
-      const stats = [['none', X('statNone')], ['ram', 'RAM'], ['cpu', 'CPU'], ['gpu', 'GPU'], ['ssd', 'SSD']];
+      const stats = [['none', X('statNone')], ['ram', 'RAM'], ['cpu', 'CPU'], ['gpu', 'GPU']];
       html = card('',
         row(X('size'), '', seg(sizes.map(([v, l]) => chip('size', v, l, SET.size === v)))) +
         row(X('pos'), '', seg([chip('pos', 'pinned', X('pinned'), SET.pos === 'pinned'), chip('pos', 'floating', X('floating'), SET.pos === 'floating')])) +
@@ -1872,7 +1880,7 @@
 
   /* ---------- v39: العيون والـ Hello في الشريط الخامل ---------- */
   let showing = false;
-  const SHOW_MS = 10500;
+  const SHOW_MS = 5000;
   const OX = 2.4, OY = 2;
   let mouseX = null, mouseY = null, lastMove = 0;
   let wander = { x: 0, y: 0 };
@@ -1908,9 +1916,9 @@
     const face = document.querySelector('#pill .ib-face');
     face.classList.toggle('hello', kind === 'hello');
     mid.classList.add('look');
-    document.querySelectorAll('.ib-eyes .ey').forEach(e => { e.classList.remove('blink'); void e.offsetWidth; e.classList.add('blink'); });
+    
     setTimeout(() => document.querySelectorAll('.ib-eyes .ey').forEach(e => e.classList.remove('blink')), 3500);
-    setTimeout(() => winkEye(0), 8000);
+    setTimeout(() => winkEye(0), 1800);
     setTimeout(() => {
       mid.classList.remove('look');
       face.classList.remove('hello');

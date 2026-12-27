@@ -1146,7 +1146,7 @@
   html.lightpill #pill .eye { background: #1c1c20; }
   html.lightpill #pill .battery { border: 2px solid #1c1c20; }
   html.lightpill #pill .battery::after { background: #1c1c20; }
-  html.lightpill #pill .notif-text b, html.lightpill #pill .info-text b { #1c1c20-space: nowrap; }
+  html.lightpill #pill .notif-text b, html.lightpill #pill .info-text b { white-space: nowrap; }
   html.lightpill #pill .ico { background: rgba(0,0,0,0.136); }
   html.lightpill #pill .vtrk { background: rgba(0,0,0,0.136); }
   html.lightpill #pill .vtrk .fill { background: rgba(0,0,0,0.782); }
@@ -1156,11 +1156,11 @@
   html.lightpill #pill .tl:hover { background: rgba(0,0,0,0.204); }
   html.lightpill #pill .tli { background: rgba(0,0,0,0.17); }
   html.lightpill #pill .tl.on .tli { background: rgba(0,0,0,0.212); }
-  html.lightpill #pill .tt { #1c1c20-space: nowrap; }
-  html.lightpill #pill .ts { #1c1c20-space: nowrap; }
+  html.lightpill #pill .tt { white-space: nowrap; }
+  html.lightpill #pill .ts { white-space: nowrap; }
   html.lightpill #pill .vinyl::after { box-shadow: inset 0 0 0 4px rgba(0,0,0,0.128); }
-  html.lightpill #pill #mp-title { #1c1c20-space: nowrap; }
-  html.lightpill #pill #mp-artist { #1c1c20-space: nowrap; }
+  html.lightpill #pill #mp-title { white-space: nowrap; }
+  html.lightpill #pill #mp-artist { white-space: nowrap; }
   html.lightpill #pill .prog { background: rgba(0,0,0,0.204); }
   html.lightpill #pill .prog i { background: #1c1c20; }
   html.lightpill #pill .mctrl button { color: #1c1c20; }
@@ -1168,7 +1168,7 @@
   html.lightpill #pill .mbot button { color: #1c1c20; }
   html.lightpill #pill .mbot button:hover { background: rgba(0,0,0,0.119); }
   html.lightpill #pill .mbot button.on { background: rgba(0,0,0,0.255); }
-  html.lightpill #pill .mchip { border: 1px solid rgba(0,0,0,0.187);background: rgba(0,0,0,0.085);color: #1c1c20;#1c1c20-space: nowrap; }
+  html.lightpill #pill .mchip { border: 1px solid rgba(0,0,0,0.187);background: rgba(0,0,0,0.085);color: #1c1c20;white-space: nowrap; }
   html.lightpill #pill .mchip.on { background: #1c1c20; }
   html.lightpill #pill .msw { background: rgba(0,0,0,0.17); }
   html.lightpill #pill .msw::after { background: #1c1c20; }
@@ -1187,10 +1187,10 @@
   html.lightpill #pill .stat { background: rgba(0,0,0,0.102); }
   html.lightpill #pill .tk-ring { background: conic-gradient(#30d158 0%, #30d158 calc(var(--p, 0) * 1%), rgba(0,0,0,0.102) calc(var(--p, 0) * 1%), rgba(0,0,0,0.102) 100%); }
   html.lightpill #pill .tk-box { background: rgba(0,0,0,0.051); }
-  html.lightpill #pill .ulab { #1c1c20-space: nowrap; }
+  html.lightpill #pill .ulab { white-space: nowrap; }
   html.lightpill #pill .clip-item { background: rgba(0,0,0,0.06); }
-  html.lightpill #pill .clip-item .ct { #1c1c20-space: nowrap; }
-  html.lightpill #pill .clip-item .cage { #1c1c20-space: nowrap; }
+  html.lightpill #pill .clip-item .ct { white-space: nowrap; }
+  html.lightpill #pill .clip-item .cage { white-space: nowrap; }
   html.lightpill #pill .dots .d { background: rgba(0,0,0,0.297); }
   html.lightpill #pill .dots .ind { background: #1c1c20; }
   html.lightpill #pill .navi button { color: #1c1c20; }
@@ -1206,7 +1206,7 @@
   html.lightpill #pill .lang-btn, html.lightpill #pill .tone { border: 1px solid rgba(0,0,0,0.119);color: #1c1c20;background: rgba(0,0,0,0.085); }
   html.lightpill #pill .lang-btn:hover, html.lightpill #pill .tone:hover { background: rgba(0,0,0,0.17); }
   html.lightpill #pill .lang-btn.active, html.lightpill #pill .tone.active { background: rgba(0,0,0,0.255);border-color: rgba(0,0,0,0.468); }
-  html.lightpill #pill .infobar > span { #1c1c20-space: nowrap; }
+  html.lightpill #pill .infobar > span { white-space: nowrap; }
   html.lightpill #pill .stat { background: rgba(0,0,0,0.119); }
   html.lightpill #pill .navi button { color: #1c1c20; }
   html.lightpill #pill .navi button:not(.on) { color: color-mix(in srgb, var(--c) 80%, #1c1c20); }
@@ -1220,11 +1220,11 @@
   html.lightpill #pill .sbox { border: 1px solid rgba(0,0,0,0.153);background: rgba(0,0,0,0.051);color: #1c1c20; }
   html.lightpill #pill .sbox.on { background: #1c1c20;border-color: #1c1c20; }
   html.lightpill #pill #music-has .mside { background: rgba(0,0,0,0.085);color: #1c1c20; }
-  html.lightpill #pill #music-has .lyrics { #1c1c20-space: nowrap; }
+  html.lightpill #pill #music-has .lyrics { white-space: nowrap; }
   html.lightpill #pill .nt-item { background: rgba(0,0,0,0.06); }
-  html.lightpill #pill .nt-body b { #1c1c20-space: nowrap; }
-  html.lightpill #pill .nt-body span { #1c1c20-space: nowrap; }
-  html.lightpill #pill .nt-time { #1c1c20-space: nowrap; }
+  html.lightpill #pill .nt-body b { white-space: nowrap; }
+  html.lightpill #pill .nt-body span { white-space: nowrap; }
+  html.lightpill #pill .nt-time { white-space: nowrap; }
   html.lightpill #pill .pt { background: rgba(0,0,0,0.06); }
   html.lightpill #pill .pt.next { color: #1c1c20; }
   html.lightpill #pill .tk-ring { background: conic-gradient(#0b4d22 0%, #30d158 calc(var(--tkp) * 1%), rgba(0,0,0,0.085) calc(var(--tkp) * 1%), rgba(0,0,0,0.085) 100%); }
@@ -1234,9 +1234,9 @@
   html.lightpill #pill .pnav .navi { background: rgba(0,0,0,0.068); }
   html.lightpill #pill .sysb { background: rgba(0,0,0,0.102);color: #1c1c20; }
   html.lightpill #pill .sysb:hover { background: rgba(0,0,0,0.17); }
-  html.lightpill #pill .sysconf { color: #1c1c20;#1c1c20-space: nowrap; }
+  html.lightpill #pill .sysconf { color: #1c1c20;white-space: nowrap; }
   html.lightpill #pill .sysconf button { color: #1c1c20;background: rgba(0,0,0,0.136); }
-  html.lightpill #pill .sysb span { #1c1c20-space: normal; }
+  html.lightpill #pill .sysb span { white-space: normal; }
   html.lightpill #pill .wave i { background: #1c1c20; }
   html.lightpill #pill.idle-info { border: 1px solid rgba(0,0,0,0.085);background:
       linear-gradient(105deg, transparent 38%, rgba(0,0,0,0.136) 50%, transparent 62%) 0 0 / 260% 100% no-repeat,
@@ -1247,12 +1247,12 @@
   html.lightpill #pill .ey-shape { fill: #1c1c20; }
   html.lightpill #pill .ey { filter: drop-shadow(0 0 3px rgba(0,0,0,0.297)); }
   html.lightpill #pill .ey-shape { fill: #1c1c20; }
-  html.lightpill #pill .ib-word { #1c1c20-space: nowrap; }
+  html.lightpill #pill .ib-word { white-space: nowrap; }
   html.lightpill #pill .star { fill: #1c1c20;filter: drop-shadow(0 0 2px rgba(0,0,0,0.51)); }
   html.lightpill #pill .ib-eyes .ey.eye { background: #1c1c20; }
   html.lightpill #pill .trow .ok:hover { color: #1c1c20; }
   html.lightpill #pill .trow button[data-act="task-del"]:hover { color: #1c1c20; }
-  html.lightpill #pill .ping { background: rgba(0,0,0,0.119);border: 1px solid rgba(0,0,0,0.187);color: #1c1c20;#1c1c20-space: nowrap; }
+  html.lightpill #pill .ping { background: rgba(0,0,0,0.119);border: 1px solid rgba(0,0,0,0.187);color: #1c1c20;white-space: nowrap; }
   html.lightpill #pill .ib-eyes::after { border-bottom: 2px solid #1c1c20; }
   html.lightpill #pill .wp-top .minp { color: #1c1c20; }
   html.lightpill #pill .nx { color: #1c1c20; }
@@ -1286,3 +1286,18 @@
   /* ===== LIGHTPILL END ===== */
 
 #setwin .rz { z-index: 6; }
+
+#pill input { color: #fff !important; caret-color: #fff; }
+html.lightpill #pill input { color: #111 !important; caret-color: #111; }
+.rm-add { gap: 10px; } .rm-add .seg.unit { gap: 10px; } .rm-add .seg.unit .mchip { padding: 4px 12px; }
+#setwin .sh { left: auto; width: 120px; cursor: grab; } #setwin.moving .sh { cursor: grabbing; }
+#setwin .sh::before { content: "\283F"; margin-right: auto; padding-left: 12px; margin-top: -5px; font-size: 18px; opacity: .55; }
+.sysconf { bottom: 6px; padding: 12px 16px; border-radius: 22px; background: rgba(12,13,20,.94) !important; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+.sysconf.on { animation: confUp .35s var(--spring); }
+.sysconf #sysq, .sysconf button { color: #fff !important; }
+.sysconf button { padding: 8px 16px; border-radius: 999px; font-weight: 600; transition: transform .2s; }
+.sysconf button:hover { transform: translateY(-2px); }
+html.lightpill #pill .sysconf button, .sysconf button { background: rgba(255,255,255,.18); }
+.sysconf button.yes, html.lightpill #pill .sysconf button.yes { background: #ff453a; }
+.sysconf button[data-sysyes="2"], html.lightpill #pill .sysconf button[data-sysyes="2"] { background: #ff9f0a; }
+@keyframes confUp { from { opacity: 0; transform: translate(-50%, 10px) scale(.95); } }

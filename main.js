@@ -6,7 +6,7 @@ const { getStats } = require('./stats');
 const { islandColors } = require('./wallpaper');
 
 const TOP_GAP = 0;   // the island already keeps its own gap from the top
-const VERSION = '1.5';
+const VERSION = '1.6';
 
 let win = null;
 let tray = null;
@@ -121,7 +121,14 @@ function watchPointer() {
 }
 
 ipcMain.on('island:areas', (_e, areas) => { hitAreas = Array.isArray(areas) ? areas : []; });
-ipcMain.on('island:full', (_e, on) => { settingsFull = !!on; applyBounds(); });
+ipcMain.on('island:full', (_e, on) => {
+  settingsFull = !!on;
+  if (!win) return;
+  win.setOpacity(0);   // hide the resize so the island does not jump sideways
+  win.setAlwaysOnTop(!settingsFull, 'screen-saver');   // other apps can cover the settings
+  applyBounds();
+  setTimeout(() => { if (win) win.setOpacity(1); }, 130);
+});
 ipcMain.on('island:scale', (_e, scale) => {
   const v = Number(scale);
   if (v >= 0.5 && v <= 2 && v !== uiScale) { uiScale = v; if (!settingsFull) applyBounds(); }
