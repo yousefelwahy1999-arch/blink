@@ -27,7 +27,7 @@
   const APP_VERSION = '1.5';
 
   /* ---------- الحالة ---------- */
-  const SET = { pos: 'pinned', timer: 'ring', color: 'glass', match: true, preset: 0, lang: 'ar', tone: 1, size: '1', h12: true };
+  const SET = { pos: 'pinned', timer: 'ring', color: 'glass', open: 'click', match: true, preset: 0, lang: 'ar', tone: 1, size: '1', h12: true };
   const DEVICE = { air: false, focus: false, wifi: false, bt: false, btAvailable: false, bright: 0.7, volume: 0.5 };
   let current = 'idle', hovering = false, settingsOpen = false, collapsedLock = false, maxed = false;
   let timeoutId = null, timerInt = null, lyricInt = null, progInt = null, pageTimer = null, busyTimer = null;
@@ -527,7 +527,7 @@
     if (current !== 'ctrl') { pnav.classList.remove('icons'); pill.classList.remove('tray'); return; }
     const r = getPillRect();
     const dr = document.getElementById('dots').getBoundingClientRect();
-    const onDots = e.clientX >= dr.left - 12 && e.clientX <= dr.right + 12 && e.clientY >= dr.top - 8 && e.clientY <= dr.bottom + 4;
+    const onDots = e.clientY >= dr.bottom - 1 && e.clientY <= r.bottom;
     // الأيقونات بتظهر لما الماوس يلمس النقط، وتفضل ظاهرة طول ما الماوس جوه الجزيرة في الجزء التحتاني
     const on = pill.classList.contains('tray') ? e.clientY > r.bottom - 90 : onDots;
     pnav.classList.toggle('icons', on);
@@ -577,6 +577,7 @@
   function setOptRaw(key, val) {
     if (key === 'pos') { SET.pos = val; stage.classList.toggle('floating', val === 'floating'); }
     if (key === 'color') { SET.color = val; applyColors(); }
+    if (key === 'open') SET.open = val;
     if (key === 'size') { SET.size = val; root.style.setProperty('--scale', val); }
     if (key === 'timer') { SET.timer = val; sidet.dataset.style = val; }
     if (key === 'match') { SET.match = val; applyColors(); }
@@ -671,6 +672,15 @@
     document.getElementById('ssub').textContent = X('ss_' + curTab);
   }
   function setTab(k) { curTab = k; renderSettings(true); }
+  function morph(a, b) {
+    if (a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
+    if (a.nodeType === 3) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+    for (const at of [...b.attributes]) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+    const x = [...a.childNodes], y = [...b.childNodes];
+    y.forEach((n, i) => x[i] ? morph(x[i], n) : a.appendChild(n));
+    x.slice(y.length).forEach(n => n.remove());
+  }
   function renderSettings(animate) {
     renderTabs();
     const body = document.getElementById('sbody');
@@ -683,7 +693,8 @@
       html = card(X('barTitle'),
         row(X('showClock'), '', sw(ST.bar.clock, "togBar('clock')")) +
         row(X('showDate'), '', sw(ST.bar.date, "togBar('date')")) +
-        row(X('timerStyle'), '', seg([chip('timer', 'ring', X('ring'), SET.timer === 'ring'), chip('timer', 'count', X('count'), SET.timer === 'count')])))
+        row(X('timerStyle'), '', seg([chip('timer', 'ring', X('ring'), SET.timer === 'ring'), chip('timer', 'count', X('count'), SET.timer === 'count')])) +
+        row(SET.lang === 'ar' ? 'طريقة الفتح' : 'Open on', '', seg([chip('open', 'click', SET.lang === 'ar' ? 'ضغطة' : 'Click', SET.open !== 'hover'), chip('open', 'hover', SET.lang === 'ar' ? 'مرور الماوس' : 'Hover', SET.open === 'hover')])))
         + card(X('pagesTitle'),
         row(X('showBatt'), '', sw(ST.showBatt, 'togShowBatt()')) +
         row(X('showWor'), '', sw(ST.worship.visible, 'togWorVis()')));
@@ -710,7 +721,8 @@
         + (window.islandBridge ? card('', row(X('openLogs'), X('openLogsSub'), `<button class="mchip on" onclick="window.islandBridge.open('logs')">${X('openLogs')}</button>`)) : '');
     }
     let i = 0;
-    body.innerHTML = html.replace(/<div class="card"/g, () => `<div class="card" style="--i:${i++}"`).replace(/<button class="copt/g, () => `<button style="--i:${i++}" class="copt`);
+    const next = body.cloneNode(false); next.innerHTML = html.replace(/<div class="card"/g, () => `<div class="card" style="--i:${i++}"`).replace(/<button class="copt/g, () => `<button style="--i:${i++}" class="copt`);
+    if (animate || !body.firstChild) body.innerHTML = next.innerHTML; else morph(body, next);
     if (animate) { body.classList.remove('anim'); void body.offsetWidth; body.classList.add('anim'); body.scrollTop = 0; }
   }
 
@@ -888,7 +900,7 @@
     const onPill = inRect(window.islandBridge ? appPillRect() : getPillRect(), x, y);
     if (collapsedLock && !onPill) { collapsedLock = false; return; }
     if (onTimer) { if (hovering) setHover(false); return; }
-    if (!hovering && onPill) setHover(true);
+    if (!hovering && onPill && SET.open === 'hover') setHover(true);
     else if (hovering && !onPill) setHover(false);
   });
   document.addEventListener('pointerleave', () => { if (!settingsOpen && !uiDrag) setHover(false); });
@@ -1718,6 +1730,8 @@
     for (let i = 0; i < 8; i++) r += `<line x1="0" y1="-8.5" x2="0" y2="-11.5" transform="rotate(${i * 45})"/>`;
     return r;
   }
+  const hms = (s) => [s / 3600, (s % 3600) / 60, s % 60].map(v => String(Math.floor(v)).padStart(2, '0')).join(':');
+  setInterval(() => { const el = document.querySelector('.w2-cd b'); if (!el || page !== 11) return; const s = Math.max(0, Math.round((+el.dataset.t - Date.now()) / 1000)); el.textContent = hms(s); if (!s) renderWorship(); }, 1000);
   function renderWorship() {
     const W = ST.worship, L = WT[SET.lang], ar = SET.lang === 'ar';
     if (W.cache) pickToday(W);
@@ -1734,15 +1748,34 @@
       const countdown = ar
         ? (hm ? `${hm} ساعة و${mm} دقيقة` : `${mm} دقيقة`)
         : (hm ? `${hm}h ${String(mm).padStart(2, '0')}m` : `${mm}m`);
-      const sky = skyInfo(times, cur, L);
       col = PRAYER_COL[active];
-      body = `<div class="wp-main">
-        <div class="wp-left">
-          <div class="nx" style="--gl:${PRAYER_COL[active]}"><span>${L.next}</span><b>${tr(nx)} ${fmtPrayer(times[nx])}</b><span>${L.in} ${countdown}</span></div>
-          ${sky.html}
-          <div class="sun-lbl"><span>${tr('Sunrise')} ${fmtPrayer(times.Sunrise)}</span><span>${sky.state}</span><span>${fmtPrayer(times.Sunset || times.Maghrib)}</span></div>
+      const i = PRAYER5.indexOf(nx), prev = PRAYER5[(i + 4) % 5], p0 = toMin(times[prev]);
+      const pct = Math.round(100 * ((cur - p0 + 1440) % 1440) / Math.max(1, (toMin(times[nx]) - p0 + 1440) % 1440));
+      const secs = Math.max(0, left * 60 - new Date().getSeconds());
+      const f0 = toMin(times.Fajr), f1 = toMin(times.Isha), frac = (m) => Math.max(0, Math.min(1, (m - f0) / (f1 - f0)));
+      const pt = (t) => { const u = 1 - t; return [u*u*u*10 + 3*u*u*t*80 + 3*u*t*t*220 + t*t*t*290, u*u*u*76 + 3*u*u*t*(-4) + 3*u*t*t*(-4) + t*t*t*76]; };
+      const [sx, sy] = pt(frac(cur)), day = cur >= toMin(times.Sunrise) && cur <= toMin(times.Sunset || times.Maghrib);
+      const dots = PRAYER5.map(k => { const [x, y] = pt(frac(toMin(times[k]))); return `<circle class="${k === nx ? 'nxd' : 'pd'}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${k === nx ? 4.5 : 3}"/>`; }).join('');
+      let rays = ''; if (day) for (let r = 0; r < 8; r++) rays += `<line x1="0" y1="-11" x2="0" y2="-14" transform="rotate(${r * 45})"/>`;
+      body = `<div class="w2">
+        <div class="w2-l">
+          <div class="w2-tag"><i></i>${ar ? 'التالي' : 'Next'}</div>
+          <div class="w2-name"><span>${tr(nx)}</span><b>${fmtPrayer(times[nx])}</b></div>
+          <div class="w2-cd"><b data-t="${Date.now() + secs * 1000}">${hms(secs)}</b><small>${ar ? 'متبقية' : 'left'}</small></div>
+          <div class="w2-bar"><i style="width:${pct}%"></i></div>
+          <div class="w2-ends"><span>${tr(prev)}</span><span>${tr(nx)}</span></div>
+          <button class="w2-city" onclick="openSettings(); setTab('worship')">${escH(String(W.city).split(',')[0])} · ${ar ? 'حدد الموقع' : 'Set location'} ‹</button>
         </div>
-        <div class="pt-list">${PRAYER5.map(k => `<div class="pt${k === active ? ' act' : ''}"${k === active ? ` style="${grad(k)}"` : ''}><span>${tr(k)}</span><b>${fmtPrayer(times[k])}</b></div>`).join('')}</div>
+        <div class="w2-r">
+          <svg class="w2-arc" viewBox="0 -8 300 92">
+            <line class="base" x1="4" y1="76" x2="296" y2="76"/>
+            <path class="dash" d="M10 76C80 -4 220 -4 290 76"/>
+            <path class="done" d="M10 76C80 -4 220 -4 290 76" pathLength="1" stroke-dasharray="${frac(cur).toFixed(3)} 1"/>
+            ${dots}
+            <g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)})" class="${day ? 'sun' : 'moon'}"><circle class="glow" r="15"/><circle class="core" r="7"/><g class="rays">${rays}</g></g>
+          </svg>
+          <div class="w2-row">${PRAYER5.map(k => `<div class="${k === nx ? 'on' : ''}"><span>${tr(k)}</span><b>${times[k]}</b></div>`).join('')}</div>
+        </div>
       </div>`;
     }
     document.getElementById('pg11').innerHTML = `<div class="stg wp" style="--pcol:${col}">${body}</div>`;
@@ -1932,7 +1965,7 @@
     const SAVED = (window.islandBridge && window.islandBridge.storeGet && window.islandBridge.storeGet()) || {};
     (function restore() {
       const sv = SAVED.SET || {}, t = SAVED.ST || {};
-      for (const k of ['pos', 'timer', 'color', 'lang', 'tone', 'size', 'h12']) if (sv[k] !== undefined) SET[k] = sv[k];
+      for (const k of ['pos', 'timer', 'color', 'open', 'lang', 'tone', 'size', 'h12']) if (sv[k] !== undefined) SET[k] = sv[k];
       if (Array.isArray(t.tasks)) ST.tasks = t.tasks;
       if (Array.isArray(t.alarms) && t.alarms.length) ST.alarms = t.alarms.slice(0, 3);
       if (Number.isInteger(t.ai) && t.ai >= 0 && t.ai < ST.alarms.length) ST.ai = t.ai;
@@ -1948,7 +1981,7 @@
       const W = ST.worship;
       const snap = {
         v: 1,
-        SET: { pos: SET.pos, timer: SET.timer, color: SET.color, lang: SET.lang, tone: SET.tone, size: SET.size, h12: SET.h12 },
+        SET: { pos: SET.pos, timer: SET.timer, color: SET.color, open: SET.open, lang: SET.lang, tone: SET.tone, size: SET.size, h12: SET.h12 },
         ST: {
           tasks: ST.tasks, alarms: ST.alarms, ai: ST.ai, timer: ST.timer, bar: ST.bar,
           rem: { on: ST.rem.on, sec: ST.rem.sec, text: ST.rem.text, saved: ST.rem.saved, customs: ST.rem.customs, unit: ST.rem.unit },
@@ -2011,3 +2044,5 @@
     setTimeout(() => h.classList.add('gone'), 3400);
     setTimeout(() => { h.remove(); document.documentElement.classList.remove('greeting'); }, 3900);
   }
+
+pill.addEventListener('click', () => { if (!hovering) setHover(true); });

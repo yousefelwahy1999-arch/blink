@@ -61,7 +61,7 @@
   #pill.charge { --w: 220px; --h: 40px; --r: 20px; }
   #pill.notif  { --w: 340px; --h: 60px; --r: 30px; }
   #pill.info   { --w: 290px; --h: 50px; --r: 25px; }
-  #pill.ctrl   { --w: 600px; --h: 240px; --r: 38px; }
+  #pill.ctrl   { --w: 600px; --h: 230px; --r: 38px; }
 
   #pill.boot { animation: boot .9s var(--ease) both; }
   @keyframes boot { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -1301,3 +1301,21 @@ html.lightpill #pill .sysconf button, .sysconf button { background: rgba(255,255
 .sysconf button.yes, html.lightpill #pill .sysconf button.yes { background: #ff453a; }
 .sysconf button[data-sysyes="2"], html.lightpill #pill .sysconf button[data-sysyes="2"] { background: #ff9f0a; }
 @keyframes confUp { from { opacity: 0; transform: translate(-50%, 10px) scale(.95); } }
+
+.w2 { display: grid; grid-template-columns: 1fr 1.35fr; gap: 14px; height: 100%; direction: ltr; color: #fff; }
+.w2-l, .w2-r { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.w2-l > *, .w2-row span { direction: rtl; }
+.w2-tag { display: flex; align-items: center; gap: 6px; font-size: 11px; opacity: .7; } .w2-tag i { width: 7px; height: 7px; border-radius: 50%; background: #4d9bff; box-shadow: 0 0 8px #4d9bff; }
+.w2-name { display: flex; justify-content: space-between; align-items: baseline; flex-direction: row-reverse; } .w2-name span { font-size: 30px; font-weight: 800; line-height: 1; } .w2-name b { font-size: 17px; color: #6fb1ff; }
+.w2-cd { display: flex; align-items: baseline; gap: 6px; flex-direction: row-reverse; justify-content: flex-end; } .w2-cd b { font-size: 24px; font-variant-numeric: tabular-nums; direction: ltr; } .w2-cd small { font-size: 11px; opacity: .65; }
+.w2-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.14); transform: scaleX(-1); } .w2-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #4d7cff, #a77bff); box-shadow: 0 0 8px #7b7bff; transition: width 1s; }
+.w2-ends { display: flex; justify-content: space-between; flex-direction: row-reverse; font-size: 10px; opacity: .65; }
+.w2-city { background: none; border: none; padding: 0; font: inherit; font-size: 11px; color: #6fb1ff; cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w2-arc { width: 100%; height: 98px; overflow: visible; } .w2-arc .base { stroke: rgba(255,255,255,.2); } .w2-arc .dash { fill: none; stroke: rgba(255,255,255,.35); stroke-width: 1.5; stroke-dasharray: 6 6; }
+.w2-arc .done { fill: none; stroke: #4d9bff; stroke-width: 2.5; stroke-linecap: round; } .w2-arc .pd { fill: rgba(255,255,255,.45); } .w2-arc .nxd { fill: #fff; filter: drop-shadow(0 0 4px #fff); }
+.w2-arc .sun { --s: #ffd27a; } .w2-arc .moon { --s: #cfd8ff; } .w2-arc .core { fill: var(--s); filter: drop-shadow(0 0 6px var(--s)) drop-shadow(0 0 14px var(--s)); } .w2-arc .glow { fill: var(--s); opacity: .18; animation: haloPulse 3s ease-in-out infinite; }
+.w2-arc .rays { stroke: var(--s); stroke-width: 2; stroke-linecap: round; animation: sunSpin 12s linear infinite; }
+.w2-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; direction: ltr; }
+.w2-row div { display: flex; flex-direction: column; align-items: center; padding: 4px 0; border-radius: 10px; font-size: 10px; opacity: .65; transition: background .3s; } .w2-row b { font-size: 12px; } .w2-row .on { opacity: 1; background: rgba(77,124,255,.24); }
+html.lightpill #pill .w2 { color: #1c1c20; }
+.w2 { background: rgba(26,19,38,.74); border-radius: 18px; padding: 8px 12px; box-sizing: border-box; } html.lightpill #pill .w2 { background: rgba(255,255,255,.7); }
