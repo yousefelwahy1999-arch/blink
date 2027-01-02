@@ -1319,3 +1319,14 @@ html.lightpill #pill .sysconf button, .sysconf button { background: rgba(255,255
 .w2-row div { display: flex; flex-direction: column; align-items: center; padding: 4px 0; border-radius: 10px; font-size: 10px; opacity: .65; transition: background .3s; } .w2-row b { font-size: 12px; } .w2-row .on { opacity: 1; background: rgba(77,124,255,.24); }
 html.lightpill #pill .w2 { color: #1c1c20; }
 .w2 { background: rgba(26,19,38,.74); border-radius: 18px; padding: 8px 12px; box-sizing: border-box; } html.lightpill #pill .w2 { background: rgba(255,255,255,.7); }
+
+#setwin .sh { left: 0; right: 0; width: auto; cursor: grab; }
+#setwin .sh::before { content: ""; position: absolute; left: 50%; top: 9px; width: 76px; height: 8px; margin: 0; padding: 0; border-radius: 4px; background: rgba(255,255,255,.45); opacity: 1; transform: translateX(-50%); }
+#setwin .sh:hover::before { background: rgba(255,255,255,.85); }
+[id^="ni-"] svg.fi { width: 18px; height: 18px; stroke: none !important; }
+[id^="ni-"] { border-radius: 10px; }
+[id^="ni-"].on { background: rgba(255,255,255,.16) !important; color: #8ff0d0 !important; box-shadow: none; }
+#ni-gear { margin-left: 8px; box-shadow: -7px 0 0 -6px rgba(255,255,255,.35); }
+#pill:not(.ctrl) [id^="pg"] * { animation-play-state: paused !important; }
+[id^="ni-"], [id^="ni-"] svg.fi { color: rgba(255,255,255,.72) !important; fill: currentColor; } [id^="ni-"].on, [id^="ni-"].on svg.fi { color: #8ff0d0 !important; }
+[id^="ni-"] svg.fi path { fill: currentColor !important; stroke: none !important; opacity: 1 !important; display: inline !important; }

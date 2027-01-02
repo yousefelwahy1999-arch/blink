@@ -27,7 +27,7 @@
   const APP_VERSION = '1.5';
 
   /* ---------- الحالة ---------- */
-  const SET = { pos: 'pinned', timer: 'ring', color: 'glass', open: 'click', match: true, preset: 0, lang: 'ar', tone: 1, size: '1', h12: true };
+  const SET = { pos: 'pinned', timer: 'ring', color: 'glass', open: 'hover', match: true, preset: 0, lang: 'ar', tone: 1, size: '1', h12: true };
   const DEVICE = { air: false, focus: false, wifi: false, bt: false, btAvailable: false, bright: 0.7, volume: 0.5 };
   let current = 'idle', hovering = false, settingsOpen = false, collapsedLock = false, maxed = false;
   let timeoutId = null, timerInt = null, lyricInt = null, progInt = null, pageTimer = null, busyTimer = null;
@@ -41,7 +41,7 @@
     ar: {
       home: 'الرئيسية', music: 'الموسيقى',
       title: 'الإعدادات', gen: 'عام', colors: 'الألوان', notif: 'الإشعارات', lang: 'اللغة',
-      size: 'الحجم', pos: 'مكان ديناميك آيلاند', pinnedTop: 'ملزوقة فوق', floating: 'عايمة في الشاشة',
+      size: 'الحجم', pos: 'مكان ديناميك آيلاند', pinnedTop: 'ملتصق', floating: 'منفصل',
       timerStyle: 'شكل المؤقت الجانبي', ring: 'دايرة', count: 'عداد',
       match: 'مطابقة لون الخلفية', on: 'تشغيل', off: 'إيقاف', gradients: 'تدرجات جاهزة',
       chooseTone: 'اختار نغمة الإشعار', tone1: 'جرس', tone2: 'نبضة', tone3: 'زهرة', tone4: 'موجة', tone5: 'قطرة', tone6: 'صدى', chooseLang: 'اختار اللغة',
@@ -522,13 +522,13 @@
   on('btn-next', () => window.islandBridge && window.islandBridge.media('next'));
   on('btn-prev', () => window.islandBridge && window.islandBridge.media('prev'));
 
-  // أيقونات التنقل بتظهر لما الماوس ينزل لتحت الجزيرة، وترجع نقط لما يطلع
+  // أيقونات التنقل بتظهر لما الماوس ينزل لتحت النوتش، وترجع نقط لما يطلع
   pill.addEventListener('pointermove', (e) => {
     if (current !== 'ctrl') { pnav.classList.remove('icons'); pill.classList.remove('tray'); return; }
     const r = getPillRect();
     const dr = document.getElementById('dots').getBoundingClientRect();
     const onDots = e.clientY >= dr.bottom - 1 && e.clientY <= r.bottom;
-    // الأيقونات بتظهر لما الماوس يلمس النقط، وتفضل ظاهرة طول ما الماوس جوه الجزيرة في الجزء التحتاني
+    // الأيقونات بتظهر لما الماوس يلمس النقط، وتفضل ظاهرة طول ما الماوس جوه النوتش في الجزء التحتاني
     const on = pill.classList.contains('tray') ? e.clientY > r.bottom - 90 : onDots;
     pnav.classList.toggle('icons', on);
     pill.classList.toggle('tray', on);
@@ -597,24 +597,24 @@
   /* ---------- نصوص الإعدادات الجديدة ---------- */
   const SX = {
     ar: {
-      s_gen: 'عام', ss_gen: 'شريط الجزيرة والصفحات الاختيارية',
+      s_gen: 'عام', ss_gen: 'شريط النوتش والصفحات الاختيارية',
       s_disp: 'العرض', ss_disp: 'الحجم والمكان وإحصائية الشريط',
-      s_colors: 'المظهر', ss_colors: 'لون الجزيرة',
+      s_colors: 'المظهر', ss_colors: 'لون النوتش',
       s_notif: 'الإشعارات', ss_notif: 'نغمة الإشعارات',
       s_worship: 'العبادة', ss_worship: 'مواقيت الصلاة والموقع',
       s_lang: 'اللغة', ss_lang: 'لغة الواجهة',
       s_about: 'حول Blink', ss_about: 'معلومات البرنامج',
       gDevice: 'الجهاز', gMedia: 'الوسائط', gDaily: 'يومي',
       search: 'ابحث في الإعدادات',
-      barTitle: 'شريط الجزيرة', pagesTitle: 'صفحات اختيارية',
+      barTitle: 'شريط النوتش', pagesTitle: 'صفحات اختيارية',
       showClock: 'إظهار الساعة', showDate: 'إظهار التاريخ',
       timerStyle: 'شكل المؤقت الجانبي', ring: 'دايرة', count: 'عداد',
       showBatt: 'صفحة البطارية', showWor: 'صفحة العبادة',
-      size: 'حجم الجزيرة', pos: 'مكان الجزيرة', pinned: 'ملزوقة فوق', floating: 'عايمة',
+      size: 'حجم النوتش', pos: 'مكان النوتش', pinned: 'ملتصق', floating: 'منفصل',
       stat: 'إحصائية الجهاز في الشريط', statSub: 'بتظهر لما مفيش موسيقى شغالة', statNone: 'بدون',
       cGlass: 'شفاف', cGlassD: 'زجاج شفاف', cWall: 'لون الخلفية', cWallD: 'متدرج من خلفية الويندوز',
       cBlack: 'أسود', cBlackD: 'أسود كامل', cWhite: 'أبيض', cWhiteD: 'أبيض كامل',
-      version: 'الإصدار', aboutText: 'جزيرة ديناميكية للويندوز.', openLogs: 'فتح مجلد السجلات', openLogsSub: 'للمساعدة لو حصلت مشكلة',
+      version: 'الإصدار', aboutText: 'Dynamic Island للويندوز.', openLogs: 'فتح مجلد السجلات', openLogsSub: 'للمساعدة لو حصلت مشكلة',
       noMusic: 'لا توجد موسيقى شغالة', noMusicSub: 'شغّل أغنية وهتظهر هنا',
       sec: 'ث', hr: 'س'
     },
@@ -807,7 +807,7 @@
   }
   on('setmax', () => toggleMax());
   on('setx', () => closeSettings());
-  on('setmin', () => { if (maxed) toggleMax(); defaultWin(); });
+  on('setmin', () => { closeSettings(); if (window.islandBridge && window.islandBridge.minimize) window.islandBridge.minimize(); });
   document.getElementById('ssearch').addEventListener('input', (e) => { sQuery = e.target.value.trim().toLowerCase(); renderTabs(); });
   setwin.addEventListener('pointermove', (e) => {
     const c = e.target.closest && e.target.closest('.card, .sitem');
@@ -880,7 +880,7 @@
   function temp(m, ms) { clearTimeout(timeoutId); setMode(m); timeoutId = setTimeout(restIdle, ms); }
   function resetPanel() { pnav.classList.remove('icons'); }
 
-  /* ---------- الحوم: بيكبر لما الماوس يلمس الجزيرة فعلاً، وبيرجع فوراً لما يطلع منها ---------- */
+  /* ---------- الحوم: بيكبر لما الماوس يلمس النوتش فعلاً، وبيرجع فوراً لما يطلع منها ---------- */
   const touchOnly = matchMedia('(hover: none)').matches;
   const inRect = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   function setHover(v) {
@@ -907,7 +907,7 @@
   pill.addEventListener('click', () => {
     if (settingsOpen) return;
     if (touchOnly) { setHover(!hovering); return; }
-    /* الضغط جوه الجزيرة ما بيقفلهاش */
+    /* الضغط جوه النوتش ما بيقفلهاش */
   });
 
   /* ---------- العيون (في الوضع الهادي) ---------- */
@@ -1849,7 +1849,7 @@
       };
       pullStats();
       setInterval(pullStats, 2000);
-      // الويندوز بيقول الماوس فوق الجزيرة ولا لأ، عشان ما تعلقش مفتوحة
+      // الويندوز بيقول الماوس فوق النوتش ولا لأ، عشان ما تعلقش مفتوحة
       let lastAreas = '', lastScale = 0;
       const sendAreas = () => {
         const sc = parseFloat(root.style.getPropertyValue('--scale')) || 1;
@@ -1966,6 +1966,7 @@
     (function restore() {
       const sv = SAVED.SET || {}, t = SAVED.ST || {};
       for (const k of ['pos', 'timer', 'color', 'open', 'lang', 'tone', 'size', 'h12']) if (sv[k] !== undefined) SET[k] = sv[k];
+    if (SAVED.v !== 2) SET.open = 'hover';
       if (Array.isArray(t.tasks)) ST.tasks = t.tasks;
       if (Array.isArray(t.alarms) && t.alarms.length) ST.alarms = t.alarms.slice(0, 3);
       if (Number.isInteger(t.ai) && t.ai >= 0 && t.ai < ST.alarms.length) ST.ai = t.ai;
@@ -1980,7 +1981,7 @@
       if (!window.islandBridge || !window.islandBridge.storeSet) return;
       const W = ST.worship;
       const snap = {
-        v: 1,
+        v: 2,
         SET: { pos: SET.pos, timer: SET.timer, color: SET.color, open: SET.open, lang: SET.lang, tone: SET.tone, size: SET.size, h12: SET.h12 },
         ST: {
           tasks: ST.tasks, alarms: ST.alarms, ai: ST.ai, timer: ST.timer, bar: ST.bar,
@@ -2046,3 +2047,24 @@
   }
 
 pill.addEventListener('click', () => { if (!hovering) setHover(true); });
+
+if (window.islandBridge && window.islandBridge.onCommand) window.islandBridge.onCommand((c) => { if (c.type === 'settings') openSettings(); else if (c.type === 'set') setOpt(c.key, c.value); });
+// filled page icons
+const FILLED = {
+  home: '<path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/>',
+  music: '<path d="M9 5.5 20 3v13.2a3 3 0 1 1-2-2.8V8.1l-7 1.6v8.8a3 3 0 1 1-2-2.8z"/>',
+  cal: '<path d="M7 2h2v2h6V2h2v2h1a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1zM5 10v9h14v-9zm2 2h4v4H7z"/>',
+  tasks: '<path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm3.6 13.2 7-7-1.8-1.8-5.2 5.2-2.2-2.2-1.8 1.8z"/>',
+  alarm: '<path d="M12 4a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm-1 4v6l4.5 2.7 1-1.7-3.5-2V8zM6.3 1.8l1.4 1.4-4.5 4.5-1.4-1.4zm11.4 0 4.5 4.5-1.4 1.4-4.5-4.5z"/>',
+  timer: '<path d="M9 1h6v2H9zm3 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm-1 4v6h2V8z"/>',
+  batt: '<path d="M4 7h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm16 3h2v4h-2z"/>',
+  clip: '<path d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM5 12v7h14v-7h-4a3 3 0 0 1-6 0z"/>',
+  rem: '<path d="M12 2s7 7.8 7 13a7 7 0 0 1-14 0c0-5.2 7-13 7-13z"/>',
+  notif: '<path d="M12 2a7 7 0 0 1 7 7v5l2 3v1H3v-1l2-3V9a7 7 0 0 1 7-7zM9.5 20h5a2.5 2.5 0 0 1-5 0z"/>',
+  worship: '<path d="M11 3a9.5 9.5 0 1 0 10 12 8 8 0 0 1-10-12zm6.5 1 1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>',
+  gear: '<path d="M10.2 2h3.6l.5 2.7 1.8.8 2.3-1.6 2.5 2.5-1.6 2.3.8 1.8 2.7.5v3.6l-2.7.5-.8 1.8 1.6 2.3-2.5 2.5-2.3-1.6-1.8.8-.5 2.7h-3.6l-.5-2.7-1.8-.8-2.3 1.6-2.5-2.5 1.6-2.3-.8-1.8-2.7-.5v-3.6l2.7-.5.8-1.8-1.6-2.3 2.5-2.5 2.3 1.6 1.8-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/>'
+};
+function paintNav() { for (const [k, d] of Object.entries(FILLED)) { const b = document.getElementById('ni-' + k); if (b) b.innerHTML = `<svg class="fi" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd">${d}</svg>`; } }
+const langStatic = applyLangStatic;
+applyLangStatic = function () { langStatic.apply(this, arguments); paintNav(); };
+paintNav();

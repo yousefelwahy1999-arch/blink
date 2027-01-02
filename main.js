@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, nativeTheme } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn, execFile } = require('child_process');
@@ -6,7 +6,11 @@ const { getStats } = require('./stats');
 const { islandColors } = require('./wallpaper');
 
 const TOP_GAP = 0;   // the island already keeps its own gap from the top
-const VERSION = '1.6';
+const VERSION = '1.7';
+// keep memory low
+app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess,HardwareMediaKeyHandling');
+app.commandLine.appendSwitch('js-flags', '--max-old-space-size=96');
+nativeTheme.themeSource = 'dark';
 
 let win = null;
 let tray = null;
@@ -99,6 +103,7 @@ function createWindow() {
   win.setIgnoreMouseEvents(true, { forward: true });
   win.loadFile(path.join(__dirname, 'index.html'));
   applyBounds();
+  win.webContents.on('context-menu', () => Menu.buildFromTemplate(menuTemplate()).popup({ window: win }));
   screen.on('display-metrics-changed', applyBounds);
   screen.on('display-added', applyBounds);
   screen.on('display-removed', applyBounds);
@@ -144,21 +149,38 @@ function toggleVisible() {
   if (win.isVisible()) win.hide(); else win.show();
 }
 
+const command = (msg) => { if (win) win.webContents.send('island:command', msg); };
+function menuTemplate() {
+  const sizes = ['0.8', '0.9', '1', '1.15', '1.3', '1.5'];
+  return [
+    { label: 'الإعدادات…', click: () => command({ type: 'settings' }) },
+    { type: 'separator' },
+    { label: 'تثبيت النوتش (ملتصق)', click: () => command({ type: 'set', key: 'pos', value: 'pinned' }) },
+    { label: 'نوتش منفصل', click: () => command({ type: 'set', key: 'pos', value: 'floating' }) },
+    { label: 'حجم النوتش', submenu: sizes.map((value) => ({ label: Math.round(value * 100) + '%', click: () => command({ type: 'set', key: 'size', value }) })) },
+    { label: 'إخفاء / إظهار النوتش', click: toggleVisible },
+    { label: 'تشغيل مع الويندوز', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: (item) => app.setLoginItemSettings({ openAtLogin: item.checked }) },
+    { type: 'separator' },
+    { label: 'خروج', click: () => app.quit() }
+  ];
+}
+
+// yellow button: park the settings on the taskbar; clicking it there brings them back
+let parked = null;
+ipcMain.on('island:minimize', () => {
+  if (parked) return;
+  parked = new BrowserWindow({ width: 360, height: 200, show: false, title: 'إعدادات Blink', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, backgroundColor: '#14161f' });
+  parked.on('page-title-updated', (e) => e.preventDefault());
+  parked.loadURL('about:blank');
+  parked.on('restore', () => { const p = parked; parked = null; if (p) p.destroy(); command({ type: 'settings' }); });
+  parked.on('close', () => { parked = null; });
+  parked.minimize();
+});
+
 function createTray() {
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'icon.png')));
   tray.setToolTip('Blink ' + VERSION);
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'إظهار / إخفاء', click: toggleVisible },
-    { type: 'separator' },
-    {
-      label: 'تشغيل مع الويندوز',
-      type: 'checkbox',
-      checked: app.getLoginItemSettings().openAtLogin,
-      click: (item) => app.setLoginItemSettings({ openAtLogin: item.checked })
-    },
-    { type: 'separator' },
-    { label: 'خروج', click: () => app.quit() }
-  ]));
+  tray.setContextMenu(Menu.buildFromTemplate(menuTemplate()));
   tray.on('click', toggleVisible);
 }
 

@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('islandBridge', {
   setScale: (scale) => ipcRenderer.send('island:scale', scale),
   capture: (on) => ipcRenderer.send('island:capture', !!on),
   onPointer: (cb) => ipcRenderer.on('island:pointer', (_e, inside) => cb(inside)),
+  minimize: () => ipcRenderer.send('island:minimize'),
+  onCommand: (cb) => ipcRenderer.on('island:command', (_e, c) => cb(c)),
   full: (on) => ipcRenderer.send('island:full', on),
   open: (what) => ipcRenderer.send('island:open', what),
   media: (cmd) => ipcRenderer.send('island:media', cmd),
